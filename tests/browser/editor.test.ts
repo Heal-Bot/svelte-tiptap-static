@@ -12,10 +12,10 @@ it('matches what a real Tiptap editor outputs', async () => {
 	}
 });
 
-it('adds no visible whitespace under the editor CSS', async () => {
+it('is as tall as the editor, with no extra whitespace or missing empty lines', async () => {
 	const page = getPage();
 	const results = await page.evaluate(() => window.fixture.layoutUnderEditorCss());
-	expect(results).toHaveLength(3);
+	expect(results).toHaveLength(4);
 	for (const { name, reference, html, elements } of results) {
 		expect(reference.height, name).toBeGreaterThan(0);
 		expect(html, name).toEqual(reference);

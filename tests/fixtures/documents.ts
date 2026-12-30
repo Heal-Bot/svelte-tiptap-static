@@ -7,6 +7,10 @@ const bold = { type: 'bold' };
 const italic = { type: 'italic' };
 const link = (href: string, rest = {}) => ({ type: 'link', attrs: { href, ...rest } });
 
+/** Tiptap's saved HTML leaves empty lines empty. Ours has the `<br>` that the live editor shows. */
+export const withEmptyLines = (html: string, br: string) =>
+	html.replace(/(<(p|code)(?: [^>]*)?>)(?=<\/\2>)/g, `$1${br}`);
+
 /** One entry per StarterKit node and mark, plus the shapes most likely to differ. */
 export const starterKitDocuments: Record<string, JSONContent> = {
 	paragraphs: doc(p(text('One')), p(), p(text('Two'))),
@@ -88,6 +92,18 @@ export const spacing = {
 			content: [item(p(mention('alan')), p(text('second'))), item(p(text('plain')))]
 		},
 		p(mention('grace'), mention('edsger'))
+	),
+	emptyLines: doc(
+		p(text('above')),
+		p(),
+		p(),
+		p(text('ends in a break'), { type: 'hardBreak' }),
+		p(mention('ada'), { type: 'hardBreak' }),
+		p(text('ends in a newline\n', bold)),
+		{ type: 'heading', attrs: { level: 2 } },
+		{ type: 'bulletList', content: [item(p()), item(p(text('below')))] },
+		{ type: 'codeBlock' },
+		{ type: 'codeBlock', content: [text('a\n')] }
 	)
 };
 

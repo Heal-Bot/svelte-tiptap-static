@@ -148,6 +148,7 @@ The Tiptap editor ignores `staticComponent` and still uses `addNodeView`, usuall
 ## Things to know
 
 - Tiptap's editor keeps repeated spaces and line breaks with CSS. Put `white-space: break-spaces` on your content class or they'll collapse. If that leaves gaps inside one of your components, set `white-space: normal` on its root.
+- Empty lines have a `<br>` in them, like in the Tiptap editor, so they keep their height. Tiptap's `renderToHTMLString` leaves them empty and they collapse.
 - Syntax highlighting, placeholders and collaboration cursors won't show up. Tiptap plugins draw those in the live editor, and they're never saved. You can [highlight code in a component](docs/recipes.md#syntax-highlighting).
 - A link with a bold word in it is one `<a>`, like in the Tiptap editor. Tiptap's `renderToHTMLString` splits it into several, so the HTML won't be identical if you're switching from that.
 - Tiptap nodes don't have a distinct ID, so Svelte matches components by position. If a post is edited while it's on screen, open menus and other component state can end up on the wrong component. Wrap `TiptapContent` in `{#key post.updatedAt}` to reset them on each edit.

@@ -8,7 +8,8 @@ import {
 	spacing,
 	starterKitDocuments,
 	tasks,
-	tasksWithMention
+	tasksWithMention,
+	withEmptyLines
 } from '../../../fixtures/documents.ts';
 import { editorExtensions } from '../../../fixtures/extensions.ts';
 import { asElements, asHtml, asPlainElements } from '../../../fixtures/renderers.ts';
@@ -89,7 +90,7 @@ export function compareWithEditor() {
 		const editor = new Editor({ extensions: editorExtensions, content });
 		const expected = editor.getHTML();
 		editor.destroy();
-		return { name, ours: host.innerHTML, editor: expected };
+		return { name, ours: host.innerHTML, editor: withEmptyLines(expected, '<br>') };
 	});
 }
 

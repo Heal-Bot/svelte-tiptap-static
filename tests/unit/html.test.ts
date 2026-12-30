@@ -12,6 +12,23 @@ function renderBox(renderHTML: () => DOMOutputSpec) {
 	return renderer.render(doc({ type: 'box', content: [text('x')] }));
 }
 
+describe('empty lines', () => {
+	const renderer = createStaticRenderer({ extensions });
+	const hardBreak = { type: 'hardBreak' };
+
+	it.each([
+		['an empty paragraph', p(), '<p><br/></p>'],
+		['a trailing hard break', p(text('a'), hardBreak), '<p>a<br/><br/></p>'],
+		['a trailing newline', p(text('a\n')), '<p>a\n<br/></p>'],
+		['a hard break in the middle', p(text('a'), hardBreak, text('b')), '<p>a<br/>b</p>'],
+		['a node after the last text', p(text('a '), mention('b')), undefined]
+	])('%s', (_name, content, expected) => {
+		const [html] = renderer.render(doc(content));
+		if (expected === undefined) expect(html).not.toContain('<br');
+		else expect(html).toBe(expected);
+	});
+});
+
 describe('escaping', () => {
 	const renderer = createStaticRenderer({ extensions });
 

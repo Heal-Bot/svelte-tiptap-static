@@ -11,6 +11,13 @@ import { createMarkRenderer, createNodeRenderer } from './render/extensions.js';
 import { collapse } from './render/parts.js';
 import type { Part, StaticRenderer, StaticRendererOptions } from './types.js';
 
+/** True for an empty line, which HTML gives no height, and for a line break nothing comes after. */
+function endsOnEmptyLine(node: Node): boolean {
+	if (!node.isTextblock) return false;
+	const last = node.lastChild;
+	return !last || last.type.name === 'hardBreak' || last.text?.endsWith('\n') === true;
+}
+
 export function createStaticRenderer(options: StaticRendererOptions): StaticRenderer {
 	const extensions = resolveExtensions(options.extensions);
 	const schema = getSchemaByResolvedExtensions(extensions);
@@ -41,7 +48,9 @@ export function createStaticRenderer(options: StaticRendererOptions): StaticRend
 	function renderNode(node: Node): Part {
 		const render = nodeRenderers.get(node.type.name);
 		if (!render) fail(`No renderer for node "${node.type.name}".`);
-		return render(node, renderNodes(node.children));
+		const children = renderNodes(node.children);
+		// The editor adds the same `<br>`, so the empty line shows.
+		return render(node, endsOnEmptyLine(node) ? collapse([...children, '<br/>']) : children);
 	}
 
 	/**

@@ -5,7 +5,7 @@ import { renderToHTMLString } from '@tiptap/static-renderer/pm/html-string';
 import { describe, expect, it } from 'vitest';
 import { createStaticRenderer } from '../../src/lib/index.ts';
 import { isCompat } from '../compat/tiptap.ts';
-import { starterKitDocuments, tasks } from '../fixtures/documents.ts';
+import { starterKitDocuments, tasks, withEmptyLines } from '../fixtures/documents.ts';
 
 const extensions = [StarterKit];
 const renderer = createStaticRenderer({ extensions });
@@ -23,7 +23,7 @@ describe.skipIf(isCompat)('parity with @tiptap/static-renderer', () => {
 	it.each(Object.entries(starterKitDocuments))('%s', (_name, content) => {
 		const parts = renderer.render(content);
 		expect(parts).toHaveLength(1);
-		expect(parts[0]).toBe(renderToHTMLString({ content, extensions }));
+		expect(parts[0]).toBe(withEmptyLines(renderToHTMLString({ content, extensions }), '<br/>'));
 	});
 
 	it('task lists', () => {
