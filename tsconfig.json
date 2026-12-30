@@ -13,8 +13,16 @@
 		"skipLibCheck": true,
 		"resolveJsonModule": true,
 		"allowImportingTsExtensions": true,
-		"noEmit": true
+		"noEmit": true,
+		"paths": { "@/*": ["./example/src/*"] }
 	},
 	"include": ["src", "tests", "bench", "example", "scripts", "*.ts"],
-	"exclude": ["node_modules", "dist", "tests/compat/node_modules", "bench/.build", "example/dist"]
+	"exclude": [
+		"node_modules",
+		"dist",
+		"tests/compat/node_modules",
+		"bench/.build",
+		"example/dist",
+		"example/src/components/ui"
+	]
 }

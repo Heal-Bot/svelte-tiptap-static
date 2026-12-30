@@ -1,9 +1,18 @@
 {
 	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-	"files": { "includes": ["**", "!pnpm-lock.yaml", "!tests/compat/pnpm-lock.yaml"] },
+	"files": {
+		"includes": [
+			"**",
+			"!pnpm-lock.yaml",
+			"!tests/compat/pnpm-lock.yaml",
+			"!example/src/components/ui",
+			"!example/src/lib"
+		]
+	},
 	"formatter": { "indentStyle": "tab", "lineWidth": 100 },
 	"javascript": { "formatter": { "quoteStyle": "single", "trailingCommas": "none" } },
+	"css": { "parser": { "tailwindDirectives": true } },
 	"html": {
 		"experimentalFullSupportEnabled": true,
 		"formatter": { "enabled": true }

@@ -1,447 +1,227 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./shadcn.css";
+
 :root {
 	color-scheme: light dark;
-	--text: light-dark(#1d1c1a, #ebe9e4);
-	--muted: light-dark(#66635c, #a5a29a);
-	--line: light-dark(#dedbd3, #3b3934);
-	--page: light-dark(#f6f4ef, #191816);
-	--panel: light-dark(#fff, #22211e);
-	--sunken: light-dark(#f1eee7, #2d2b27);
-	--accent: light-dark(#b8360f, #ff9470);
-	--accent-soft: light-dark(#fbe9e2, #46281d);
-	--mono: ui-monospace, "SF Mono", Menlo, monospace;
-	font:
-		16px / 1.55 system-ui,
-		sans-serif;
-	color: var(--text);
-	background: var(--page);
+	--radius: 0.625rem;
+	--background: light-dark(oklch(0.985 0.002 265), oklch(0.165 0.008 265));
+	--foreground: light-dark(oklch(0.2 0.012 265), oklch(0.965 0.003 265));
+	--card: light-dark(oklch(1 0 0), oklch(0.2 0.01 265));
+	--card-foreground: var(--foreground);
+	--popover: light-dark(oklch(1 0 0), oklch(0.235 0.011 265));
+	--popover-foreground: var(--foreground);
+	--primary: var(--foreground);
+	--primary-foreground: light-dark(oklch(0.985 0.002 265), oklch(0.2 0.012 265));
+	--secondary: light-dark(oklch(0.95 0.004 265), oklch(0.28 0.012 265));
+	--secondary-foreground: var(--foreground);
+	--muted: light-dark(oklch(0.955 0.004 265), oklch(0.265 0.011 265));
+	--muted-foreground: light-dark(oklch(0.5 0.014 265), oklch(0.71 0.012 265));
+	--accent: var(--muted);
+	--accent-foreground: var(--foreground);
+	--destructive: light-dark(oklch(0.577 0.245 27), oklch(0.7 0.19 22));
+	--border: light-dark(oklch(0.905 0.006 265), oklch(1 0 0 / 0.11));
+	--input: light-dark(oklch(0.885 0.007 265), oklch(1 0 0 / 0.16));
+	--ring: light-dark(oklch(0.65 0.02 265), oklch(0.6 0.02 265));
+
+	/* Svelte's orange. On this page it always means "this package" or "a Svelte component". */
+	--svelte: light-dark(oklch(0.55 0.19 35), oklch(0.72 0.18 40));
+	--open: light-dark(oklch(0.52 0.14 150), oklch(0.75 0.16 150));
+	--merged: light-dark(oklch(0.5 0.2 295), oklch(0.74 0.14 295));
 }
 
-*,
-::before,
-::after {
-	box-sizing: border-box;
+/* The colors above already follow the system theme, so `dark:` has to as well. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+	--font-sans: "Geist Variable", system-ui, sans-serif;
+	--font-mono: "Geist Mono Variable", ui-monospace, monospace;
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-svelte: var(--svelte);
+	--color-open: var(--open);
+	--color-merged: var(--merged);
 }
 
-body {
-	margin: 0;
+@layer base {
+	* {
+		@apply border-border;
+	}
+
+	body {
+		@apply bg-background font-sans text-foreground antialiased selection:bg-foreground/15;
+	}
 }
 
-main {
-	max-width: 72rem;
-	margin: 0 auto;
-	padding: 3rem 1.25rem 6rem;
+/* Grammarly's extension ignores the editor's opt-out attributes, so this hides what it adds. */
+grammarly-extension,
+grammarly-extension-vbars,
+grammarly-popups,
+grammarly-mirror,
+grammarly-desktop-integration {
+	/* biome-ignore lint/complexity/noImportantStyles: has to beat the styles the extension sets */
+	display: none !important;
 }
 
-h1,
-h2,
-h3 {
-	line-height: 1.25;
-	text-wrap: balance;
-}
+@layer components {
+	.pane-header {
+		@apply flex min-h-13 min-w-0 flex-wrap items-center gap-1 border-b bg-muted/40 px-5 py-2 sm:px-6;
+	}
 
-.intro {
-	max-width: 42rem;
-	margin-bottom: 2rem;
-}
+	/* Short enough on a phone that you can see the result change while you type. */
+	.pane {
+		@apply p-5 max-lg:max-h-80 max-lg:overflow-y-auto sm:p-6 lg:min-h-64;
+	}
 
-.intro h1 {
-	margin: 0 0 0.5rem;
-	font: 600 1.75rem / 1.2 var(--mono);
-	letter-spacing: -0.03em;
-}
+	.editor {
+		/* Tiptap leaves a lone line break behind when everything is deleted. */
+		p:only-child:has(> .ProseMirror-trailingBreak:only-child)::before {
+			@apply pointer-events-none float-left h-0 text-muted-foreground;
+			content: "Type something, or add a mention from the toolbar";
+		}
+	}
 
-.intro p,
-.section > p {
-	margin: 0;
-	color: var(--muted);
-}
+	/* Fills the pane and scrolls, so a long document doesn't stretch the page. */
+	.source {
+		@apply max-h-96 overflow-auto p-5 sm:p-6 lg:absolute lg:inset-0 lg:max-h-none;
+	}
 
-.section {
-	margin-top: 4rem;
-}
+	.section {
+		@apply mt-28 grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16;
 
-.section > h2 {
-	margin: 0 0 0.25rem;
-	font-size: 1.25rem;
-}
+		h2 {
+			@apply text-2xl font-semibold tracking-tight text-balance;
+		}
 
-.muted {
-	color: var(--muted);
-	font-size: 0.85rem;
-}
+		h2 + p {
+			@apply mt-3 text-pretty text-muted-foreground;
+		}
+	}
 
-a {
-	color: var(--accent);
-}
+	.place {
+		@apply grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2;
 
-code,
-pre {
-	font: 0.875em / 1.55 var(--mono);
-}
+		> p:first-child {
+			@apply text-sm text-muted-foreground;
+		}
+	}
 
-/* Controls */
+	.title {
+		@apply text-3xl font-semibold tracking-tight text-balance;
+	}
 
-button,
-select {
-	font: inherit;
-	font-size: 0.85rem;
-	padding: 0.25rem 0.6rem;
-	color: inherit;
-	border: 1px solid var(--line);
-	border-radius: 6px;
-	background: var(--panel);
-}
+	.preview {
+		@apply truncate text-sm text-muted-foreground;
 
-button {
-	cursor: pointer;
-}
+		strong,
+		.mention {
+			@apply font-medium text-foreground;
+		}
+	}
 
-button:disabled {
-	cursor: default;
-	opacity: 0.55;
-}
+	:is(.title, .preview, .prose) code {
+		@apply rounded-sm bg-muted px-1 py-0.5 font-mono text-[0.86em];
+	}
 
-button:hover:enabled {
-	border-color: var(--muted);
-}
+	.mention {
+		@apply font-medium text-svelte;
+	}
 
-button[aria-pressed="true"],
-.primary {
-	color: var(--accent);
-	border-color: currentColor;
-	background: var(--accent-soft);
-}
-
-:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
-
-.toolbar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.35rem;
-}
-
-/* Playground */
-
-.playground {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
-	gap: 1rem;
-}
-
-.panel {
-	display: grid;
-	grid-template-rows: subgrid;
-	grid-row: span 2;
-	grid-template-columns: minmax(0, 1fr);
-	row-gap: 0;
-	min-width: 0;
-	border: 1px solid var(--line);
-	border-radius: 10px;
-	background: var(--panel);
-}
-
-.panel > header {
-	display: grid;
-	gap: 0.6rem;
-	align-content: start;
-	padding: 0.85rem 1.1rem;
-	border-bottom: 1px solid var(--line);
-}
-
-.panel h2 {
-	margin: 0;
-	font-size: 0.95rem;
-}
-
-.panel-body {
-	min-width: 0;
-	padding: 1.1rem;
-}
-
-.source {
-	margin: 0;
-	max-height: 44rem;
-	overflow: auto;
-	font-size: 0.8rem;
-}
-
-.parts {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 0.5rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.parts .parts {
-	margin: 0.5rem 0 0 0.4rem;
-	padding-left: 0.9rem;
-	border-left: 1px solid var(--line);
-}
-
-.parts code {
-	font-size: 0.8rem;
-	overflow-wrap: anywhere;
-}
-
-.kind {
-	display: inline-block;
-	margin-right: 0.4rem;
-	color: var(--muted);
-	font-size: 0.8rem;
-}
-
-.kind.component {
-	color: var(--accent);
-	font-weight: 600;
-}
-
-/* Content. The Tiptap editor uses `break-spaces`, so the static side does too. */
-
-.prose {
-	white-space: break-spaces;
-	overflow-wrap: anywhere;
-	outline: none;
-}
-
-.prose > :first-child {
-	margin-top: 0;
-}
-
-.prose > :last-child {
-	margin-bottom: 0;
-}
-
-.prose > * {
-	margin: 1rem 0;
-}
-
-.prose h2 {
-	font-size: 1.35rem;
-}
-
-.prose :is(ul, ol) {
-	padding-left: 1.3rem;
-}
-
-.prose li p {
-	margin: 0.2rem 0;
-}
-
-.prose blockquote {
-	padding-left: 1rem;
-	border-left: 3px solid var(--line);
-}
-
-.prose blockquote p {
-	margin: 0;
-}
-
-.prose pre {
-	overflow-x: auto;
-	padding: 0.75rem 1rem;
-	border-radius: 6px;
-	background: var(--sunken);
-}
-
-.prose img {
-	display: block;
-	width: 100%;
-	border-radius: 6px;
-}
-
-.prose .ProseMirror-selectednode {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
-
-.mention {
-	padding: 0;
-	font: inherit;
-	color: var(--accent);
-	border: 0;
-	background: none;
-}
-
-.mention-card {
-	position: relative;
-	white-space: normal;
-}
-
-.image {
-	white-space: normal;
-}
-
-.card {
-	position: absolute;
-	z-index: 1;
-	top: 100%;
-	left: 0;
-	display: grid;
-	gap: 0.3rem;
-	justify-items: start;
-	width: 14rem;
-	padding: 0.8rem;
-	font-size: 0.875rem;
-	border: 1px solid var(--line);
-	border-radius: 8px;
-	background: var(--panel);
-	box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
-	visibility: hidden;
-}
-
-.mention-card:is(:hover, :focus-within) .card {
-	visibility: visible;
-}
-
-/* On a phone the card lines up with the text, because next to a name it can run off the screen. */
-@media (max-width: 40rem) {
+	/* The Tiptap editor uses `break-spaces`, so the static side does too. */
 	.prose {
-		position: relative;
+		@apply leading-relaxed whitespace-break-spaces wrap-anywhere outline-none;
+
+		> * + * {
+			@apply mt-4;
+		}
+
+		h2 {
+			@apply text-2xl font-semibold tracking-tight;
+		}
+
+		strong {
+			@apply font-semibold;
+		}
+
+		a {
+			@apply underline decoration-muted-foreground/50 underline-offset-4;
+		}
+
+		ul {
+			@apply list-disc pl-5 marker:text-muted-foreground;
+		}
+
+		ol {
+			@apply list-decimal pl-5;
+		}
+
+		li + li {
+			@apply mt-1;
+		}
+
+		blockquote {
+			@apply border-l-2 pl-4 text-muted-foreground;
+		}
+
+		pre {
+			/* Tiptap's own styles wrap code in the editor. */
+			@apply rounded-lg bg-muted px-4 py-3 text-sm whitespace-pre-wrap;
+
+			code {
+				@apply bg-transparent p-0;
+			}
+		}
+
+		img {
+			@apply block w-full rounded-lg;
+		}
+
+		.ProseMirror-selectednode {
+			@apply rounded-lg outline-2 outline-offset-2 outline-ring;
+		}
 	}
 
-	.mention-card {
-		position: static;
+	[data-island] {
+		@apply transition-shadow;
 	}
 
-	.card {
-		top: auto;
-		margin-top: 1.5rem;
+	/* Fades the plain HTML, so what's left at full strength is what Svelte mounted. */
+	[data-highlight] {
+		color: color-mix(in oklab, var(--foreground) 60%, transparent);
+
+		[data-island] {
+			color: var(--foreground);
+			box-shadow: 0 0 0 1.5px var(--svelte);
+			border-radius: 3px;
+		}
+
+		div[data-island] {
+			box-shadow:
+				0 0 0 3px var(--card),
+				0 0 0 5px var(--svelte);
+			border-radius: var(--radius);
+		}
 	}
-}
-
-.pull-request {
-	display: grid;
-	gap: 0.6rem;
-	padding: 0.85rem 1rem;
-	white-space: normal;
-	border: 1px solid var(--line);
-	border-radius: 8px;
-}
-
-.row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem;
-}
-
-.status {
-	padding: 0.05rem 0.5rem;
-	color: light-dark(#1a6b34, #7fd79a);
-	font-size: 0.8rem;
-	border: 1px solid;
-	border-radius: 99px;
-}
-
-.status.merged {
-	color: light-dark(#6b3fb5, #c5a5ff);
-}
-
-.checks {
-	margin: 0;
-	font-size: 0.875rem;
-}
-
-.thumbnail {
-	display: block;
-	width: 100%;
-	padding: 0;
-	border: 0;
-	background: none;
-	cursor: zoom-in;
-}
-
-.lightbox {
-	width: min(60rem, 92vw);
-	padding: 1rem;
-	color: inherit;
-	border: 1px solid var(--line);
-	border-radius: 10px;
-	background: var(--panel);
-}
-
-.lightbox::backdrop {
-	background: rgb(0 0 0 / 0.6);
-}
-
-.lightbox form {
-	display: grid;
-	gap: 0.75rem;
-	justify-items: end;
-}
-
-/* One document, three places */
-
-.places {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-	gap: 1.5rem;
-	margin-top: 1.25rem;
-}
-
-.places .title {
-	margin: 0;
-	font-size: 1.35rem;
-}
-
-.places .preview {
-	margin: 0;
-	color: var(--muted);
-	font-size: 0.875rem;
-}
-
-.preview :is(strong, .mention) {
-	color: var(--text);
-}
-
-/* Benchmark */
-
-.section > .toolbar {
-	gap: 0.75rem;
-	margin: 1.25rem 0;
-	font-size: 0.875rem;
-}
-
-.bars {
-	display: grid;
-	gap: 0.9rem;
-	max-width: 42rem;
-	margin: 0;
-	padding: 0;
-	font-variant-numeric: tabular-nums;
-	list-style: none;
-}
-
-.bars li {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	gap: 0.25rem 1rem;
-}
-
-.bar {
-	grid-column: 1 / -1;
-	height: 0.6rem;
-	border-radius: 3px;
-	background: var(--muted);
-}
-
-.ours .bar {
-	background: var(--accent);
-}
-
-.ours > :first-child {
-	font-weight: 600;
-}
-
-.stage {
-	width: 700px;
-	max-width: 100%;
-	height: 0;
-	overflow: hidden;
 }

@@ -6,6 +6,7 @@ import { createStaticRenderer } from '../../src/lib/index.ts';
 import { Mention } from '../../tests/fixtures/extensions.ts';
 import Lightbox from './components/Lightbox.svelte';
 import MentionCard from './components/MentionCard.svelte';
+import MentionName from './components/MentionName.svelte';
 import PullRequest from './components/PullRequest.svelte';
 
 const PullRequestNode = Node.create({
@@ -62,6 +63,7 @@ const oneLine = StarterKit.configure({
 /** A heading can't hold a paragraph, so the paragraph becomes a span. */
 const Line = Paragraph.extend({ renderHTML: () => ['span', 0] });
 
+// The same mention three ways: a hover card, plain HTML, and an avatar with the full name.
 export const post = createStaticRenderer({ extensions, class: 'prose' });
 export const title = createStaticRenderer({
 	extensions: [oneLine, Line, Mention],
@@ -69,7 +71,7 @@ export const title = createStaticRenderer({
 	class: 'title'
 });
 export const preview = createStaticRenderer({
-	extensions: [oneLine, Line, Mention],
+	extensions: [oneLine, Line, Mention.extend({ staticComponent: MentionName })],
 	as: 'p',
 	class: 'preview'
 });
