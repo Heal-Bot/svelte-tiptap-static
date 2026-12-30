@@ -116,7 +116,20 @@ Tiptap's link extension blocks `javascript:` URLs, and your component gets the s
 <a href={attrs.href}>{@render children()}</a>
 ```
 
-`mark.attrs.href` is still the original URL, so don't use that one. If you write your own node that takes a URL, you have to check it yourself.
+`mark.attrs.href` is still the original URL, so don't use that one.
+
+URLs on nodes you write aren't checked, so someone could save a `javascript:` link in one. Run them through Tiptap's own check first:
+
+```svelte
+<script lang="ts">
+	import { isAllowedUri } from '@tiptap/extension-link';
+
+	let { attrs }: { attrs: { title: string; url: string } } = $props();
+	const url = $derived(isAllowedUri(attrs.url) ? attrs.url : '');
+</script>
+
+<a href={url}>{attrs.title}</a>
+```
 
 ### Node views
 

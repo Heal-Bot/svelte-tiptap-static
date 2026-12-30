@@ -134,18 +134,21 @@ Only the interactive bit of the component waits:
 ```svelte
 <!-- PullRequest.svelte -->
 <script lang="ts">
+	import { isAllowedUri } from '@tiptap/extension-link';
 	import CopyButton from './CopyButton.svelte';
 	import CopyIcon from './CopyIcon.svelte';
 	import { useSettled } from './settled.svelte';
 
 	let { attrs }: { attrs: { title: string; url: string } } = $props();
 	const list = useSettled();
+	// Blocks `javascript:` links, like Tiptap's link extension does.
+	const url = $derived(isAllowedUri(attrs.url) ? attrs.url : '');
 </script>
 
 <span class="pull-request">
-	<a href={attrs.url}>{attrs.title}</a>
+	<a href={url}>{attrs.title}</a>
 	{#if list.ready}
-		<CopyButton text={attrs.url} />
+		<CopyButton text={url} />
 	{:else}
 		<CopyIcon />
 	{/if}
