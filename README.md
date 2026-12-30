@@ -2,6 +2,8 @@
 
 Show saved [Tiptap](https://tiptap.dev) content in Svelte 5 without loading the Tiptap editor.
 
+![Typing in a Tiptap editor while svelte-tiptap-static renders the same content beside it. Its mentions and PR card are Svelte components you can click.](docs/demo.gif)
+
 If your content is plain rich text, Tiptap's static HTML renderer will do. But it can't display an interactive Svelte component. The moment you want a mention with a hover card, a block that pulls in a GitHub PR's status, or an image that opens in a lightbox, you're back to mounting a read-only Tiptap editor for every comment on the page.
 
 At [Reintersect](https://reintersect.com/) we rendered a lot of rich text, and every millisecond spent on Tiptap content slowed page loads or made scrolling hitch, even with virtualization. This package is adapted from that work. It turns your document into plain HTML and mounts islands of interactive Svelte components where you need them.
