@@ -218,9 +218,9 @@ grammarly-desktop-integration {
 		}
 
 		div[data-island] {
-			box-shadow:
-				0 0 0 3px var(--card),
-				0 0 0 5px var(--svelte);
+			box-shadow: none;
+			outline: 2px solid var(--svelte);
+			outline-offset: 3px;
 			border-radius: var(--radius);
 		}
 	}

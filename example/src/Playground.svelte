@@ -15,7 +15,6 @@ import { Switch } from '@/components/ui/switch/index.js';
 import * as Tabs from '@/components/ui/tabs/index.js';
 import * as ToggleGroup from '@/components/ui/toggle-group/index.js';
 import * as Tooltip from '@/components/ui/tooltip/index.js';
-import type { Part } from '../../src/lib/index.ts';
 import { TiptapContent } from '../../src/lib/index.ts';
 import { mention, text } from '../../tests/fixtures/builders.ts';
 import { draft, image, pullRequest } from './content.ts';
@@ -63,23 +62,6 @@ let view = $state('rendered');
 let highlight = $state(true);
 
 const parts = $derived(post.render(content));
-const counts = $derived(count(parts));
-
-function count(list: Part[]): { html: number; components: number } {
-	const total = { html: 0, components: 0 };
-	for (const part of list) {
-		if (typeof part === 'string') {
-			total.html += 1;
-			continue;
-		}
-		if (part.kind !== 'element') total.components += 1;
-		const inside = count(part.children);
-		total.html += inside.html;
-		total.components += inside.components;
-	}
-	return total;
-}
-
 onMount(() => {
 	const created = new Editor({
 		element,
@@ -104,18 +86,8 @@ onMount(() => {
 });
 </script>
 
-<figure>
-	<figcaption
-		class="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm text-muted-foreground"
-	>
-		<p>
-			The static version is
-			<span class="font-medium text-foreground tabular-nums"
-				>{counts.components}
-				{counts.components === 1 ? 'Svelte component' : 'Svelte components'}</span
-			>
-			and {counts.html} {counts.html === 1 ? 'string' : 'strings'} of plain HTML.
-		</p>
+<div>
+	<div class="mb-4 flex justify-end">
 		<Label class="text-foreground">
 			<Switch
 				bind:checked={highlight}
@@ -124,7 +96,7 @@ onMount(() => {
 			/>
 			Highlight the components
 		</Label>
-	</figcaption>
+	</div>
 
 	<Tabs.Root
 		bind:value={view}
@@ -201,4 +173,4 @@ onMount(() => {
 			</Tabs.Content>
 		</div>
 	</Tabs.Root>
-</figure>
+</div>

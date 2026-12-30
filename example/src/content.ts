@@ -5,7 +5,8 @@ const code = { type: 'code' };
 const link = { type: 'link', attrs: { href: 'https://tiptap.dev' } };
 const item = (...content: Parameters<typeof p>) => ({ type: 'listItem', content: [p(...content)] });
 
-const landscape = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1b2a4e"/><stop offset=".55" stop-color="#5f7fb8"/><stop offset="1" stop-color="#d5dfee"/></linearGradient></defs><rect width="640" height="320" fill="url(#sky)"/><circle cx="462" cy="92" r="26" fill="#f4f7fc"/><path d="M0 214 118 128l74 52 104-96 128 112 86-54 130 86v92H0z" fill="#6d86b3"/><path d="M0 262 96 198l98 58 132-92 120 88 92-46 102 62v52H0z" fill="#3d5484"/><path d="M0 298 140 244l150 46 146-44 204 58v16H0z" fill="#1c2b4d"/></svg>`;
+// Each layer stops behind the next one, or the lighter ones show around the rounded corners.
+const landscape = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320"><defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x2="0" y2="320"><stop stop-color="#1b2a4e"/><stop offset=".55" stop-color="#5f7fb8"/><stop offset="1" stop-color="#d5dfee"/></linearGradient></defs><rect width="640" height="240" fill="url(#sky)"/><circle cx="462" cy="92" r="26" fill="#f4f7fc"/><path d="M0 214 118 128l74 52 104-96 128 112 86-54 130 86v52H0z" fill="#6d86b3"/><path d="M0 262 96 198l98 58 132-92 120 88 92-46 102 62v38H0z" fill="#3d5484"/><path d="M0 298 140 244l150 46 146-44 204 58v16H0z" fill="#1c2b4d"/></svg>`;
 
 export const pullRequest = {
 	type: 'pullRequest',
