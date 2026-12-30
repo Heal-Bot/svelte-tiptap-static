@@ -1,0 +1,447 @@
+:root {
+	color-scheme: light dark;
+	--text: light-dark(#1d1c1a, #ebe9e4);
+	--muted: light-dark(#66635c, #a5a29a);
+	--line: light-dark(#dedbd3, #3b3934);
+	--page: light-dark(#f6f4ef, #191816);
+	--panel: light-dark(#fff, #22211e);
+	--sunken: light-dark(#f1eee7, #2d2b27);
+	--accent: light-dark(#b8360f, #ff9470);
+	--accent-soft: light-dark(#fbe9e2, #46281d);
+	--mono: ui-monospace, "SF Mono", Menlo, monospace;
+	font:
+		16px / 1.55 system-ui,
+		sans-serif;
+	color: var(--text);
+	background: var(--page);
+}
+
+*,
+::before,
+::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+}
+
+main {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 3rem 1.25rem 6rem;
+}
+
+h1,
+h2,
+h3 {
+	line-height: 1.25;
+	text-wrap: balance;
+}
+
+.intro {
+	max-width: 42rem;
+	margin-bottom: 2rem;
+}
+
+.intro h1 {
+	margin: 0 0 0.5rem;
+	font: 600 1.75rem / 1.2 var(--mono);
+	letter-spacing: -0.03em;
+}
+
+.intro p,
+.section > p {
+	margin: 0;
+	color: var(--muted);
+}
+
+.section {
+	margin-top: 4rem;
+}
+
+.section > h2 {
+	margin: 0 0 0.25rem;
+	font-size: 1.25rem;
+}
+
+.muted {
+	color: var(--muted);
+	font-size: 0.85rem;
+}
+
+a {
+	color: var(--accent);
+}
+
+code,
+pre {
+	font: 0.875em / 1.55 var(--mono);
+}
+
+/* Controls */
+
+button,
+select {
+	font: inherit;
+	font-size: 0.85rem;
+	padding: 0.25rem 0.6rem;
+	color: inherit;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	background: var(--panel);
+}
+
+button {
+	cursor: pointer;
+}
+
+button:disabled {
+	cursor: default;
+	opacity: 0.55;
+}
+
+button:hover:enabled {
+	border-color: var(--muted);
+}
+
+button[aria-pressed="true"],
+.primary {
+	color: var(--accent);
+	border-color: currentColor;
+	background: var(--accent-soft);
+}
+
+:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+/* Playground */
+
+.playground {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+	gap: 1rem;
+}
+
+.panel {
+	display: grid;
+	grid-template-rows: subgrid;
+	grid-row: span 2;
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: 0;
+	min-width: 0;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--panel);
+}
+
+.panel > header {
+	display: grid;
+	gap: 0.6rem;
+	align-content: start;
+	padding: 0.85rem 1.1rem;
+	border-bottom: 1px solid var(--line);
+}
+
+.panel h2 {
+	margin: 0;
+	font-size: 0.95rem;
+}
+
+.panel-body {
+	min-width: 0;
+	padding: 1.1rem;
+}
+
+.source {
+	margin: 0;
+	max-height: 44rem;
+	overflow: auto;
+	font-size: 0.8rem;
+}
+
+.parts {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.parts .parts {
+	margin: 0.5rem 0 0 0.4rem;
+	padding-left: 0.9rem;
+	border-left: 1px solid var(--line);
+}
+
+.parts code {
+	font-size: 0.8rem;
+	overflow-wrap: anywhere;
+}
+
+.kind {
+	display: inline-block;
+	margin-right: 0.4rem;
+	color: var(--muted);
+	font-size: 0.8rem;
+}
+
+.kind.component {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+/* Content. The Tiptap editor uses `break-spaces`, so the static side does too. */
+
+.prose {
+	white-space: break-spaces;
+	overflow-wrap: anywhere;
+	outline: none;
+}
+
+.prose > :first-child {
+	margin-top: 0;
+}
+
+.prose > :last-child {
+	margin-bottom: 0;
+}
+
+.prose > * {
+	margin: 1rem 0;
+}
+
+.prose h2 {
+	font-size: 1.35rem;
+}
+
+.prose :is(ul, ol) {
+	padding-left: 1.3rem;
+}
+
+.prose li p {
+	margin: 0.2rem 0;
+}
+
+.prose blockquote {
+	padding-left: 1rem;
+	border-left: 3px solid var(--line);
+}
+
+.prose blockquote p {
+	margin: 0;
+}
+
+.prose pre {
+	overflow-x: auto;
+	padding: 0.75rem 1rem;
+	border-radius: 6px;
+	background: var(--sunken);
+}
+
+.prose img {
+	display: block;
+	width: 100%;
+	border-radius: 6px;
+}
+
+.prose .ProseMirror-selectednode {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.mention {
+	padding: 0;
+	font: inherit;
+	color: var(--accent);
+	border: 0;
+	background: none;
+}
+
+.mention-card {
+	position: relative;
+	white-space: normal;
+}
+
+.image {
+	white-space: normal;
+}
+
+.card {
+	position: absolute;
+	z-index: 1;
+	top: 100%;
+	left: 0;
+	display: grid;
+	gap: 0.3rem;
+	justify-items: start;
+	width: 14rem;
+	padding: 0.8rem;
+	font-size: 0.875rem;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--panel);
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+	visibility: hidden;
+}
+
+.mention-card:is(:hover, :focus-within) .card {
+	visibility: visible;
+}
+
+/* On a phone the card lines up with the text, because next to a name it can run off the screen. */
+@media (max-width: 40rem) {
+	.prose {
+		position: relative;
+	}
+
+	.mention-card {
+		position: static;
+	}
+
+	.card {
+		top: auto;
+		margin-top: 1.5rem;
+	}
+}
+
+.pull-request {
+	display: grid;
+	gap: 0.6rem;
+	padding: 0.85rem 1rem;
+	white-space: normal;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+}
+
+.row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.status {
+	padding: 0.05rem 0.5rem;
+	color: light-dark(#1a6b34, #7fd79a);
+	font-size: 0.8rem;
+	border: 1px solid;
+	border-radius: 99px;
+}
+
+.status.merged {
+	color: light-dark(#6b3fb5, #c5a5ff);
+}
+
+.checks {
+	margin: 0;
+	font-size: 0.875rem;
+}
+
+.thumbnail {
+	display: block;
+	width: 100%;
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: zoom-in;
+}
+
+.lightbox {
+	width: min(60rem, 92vw);
+	padding: 1rem;
+	color: inherit;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	background: var(--panel);
+}
+
+.lightbox::backdrop {
+	background: rgb(0 0 0 / 0.6);
+}
+
+.lightbox form {
+	display: grid;
+	gap: 0.75rem;
+	justify-items: end;
+}
+
+/* One document, three places */
+
+.places {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+	gap: 1.5rem;
+	margin-top: 1.25rem;
+}
+
+.places .title {
+	margin: 0;
+	font-size: 1.35rem;
+}
+
+.places .preview {
+	margin: 0;
+	color: var(--muted);
+	font-size: 0.875rem;
+}
+
+.preview :is(strong, .mention) {
+	color: var(--text);
+}
+
+/* Benchmark */
+
+.section > .toolbar {
+	gap: 0.75rem;
+	margin: 1.25rem 0;
+	font-size: 0.875rem;
+}
+
+.bars {
+	display: grid;
+	gap: 0.9rem;
+	max-width: 42rem;
+	margin: 0;
+	padding: 0;
+	font-variant-numeric: tabular-nums;
+	list-style: none;
+}
+
+.bars li {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	gap: 0.25rem 1rem;
+}
+
+.bar {
+	grid-column: 1 / -1;
+	height: 0.6rem;
+	border-radius: 3px;
+	background: var(--muted);
+}
+
+.ours .bar {
+	background: var(--accent);
+}
+
+.ours > :first-child {
+	font-weight: 600;
+}
+
+.stage {
+	width: 700px;
+	max-width: 100%;
+	height: 0;
+	overflow: hidden;
+}

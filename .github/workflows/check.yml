@@ -1,0 +1,40 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # New Tiptap releases can break this without a commit here.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tiptap: ["3.0.1", latest]
+    env:
+      TIPTAP_COMPAT: ${{ matrix.tiptap == '3.0.1' && '1' || '' }}
+    name: Tiptap ${{ matrix.tiptap }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Use the newest Tiptap 3
+        if: matrix.tiptap == 'latest'
+        run: pnpm update "@tiptap/*"
+      - name: Install Tiptap 3.0.1
+        if: matrix.tiptap == '3.0.1'
+        run: pnpm compat:install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm check

@@ -1,0 +1,7 @@
+node_modules
+dist
+bench/.build
+example/dist
+*.tgz
+.DS_Store
+.svelte-kit

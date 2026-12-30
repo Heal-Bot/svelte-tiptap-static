@@ -1,0 +1,281 @@
+{
+	"date": "2026-12-30T20:20:30.965Z",
+	"cpu": "Apple M4 Max",
+	"chromium": "147.0.7727.15",
+	"firstLoad": {
+		"read-only editor": 25.689999997615814,
+		"svelte-tiptap-static": 13.58500000089407
+	},
+	"rows": [
+		{
+			"content": "static",
+			"scenario": "10 posts",
+			"mode": "pregenerated HTML",
+			"median": 1.4450000002980232,
+			"p90": 1.5349999994039536,
+			"ratio": 0.7747989269070599,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "10 posts",
+			"mode": "Tiptap renderToHTMLString",
+			"median": 4.149999998509884,
+			"p90": 4.35799999833107,
+			"ratio": 2.2252010690979906,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "10 posts",
+			"mode": "Tiptap HTML, set up once",
+			"median": 1.8000000044703484,
+			"p90": 1.9450000002980232,
+			"ratio": 0.9651474544004793,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "10 posts",
+			"mode": "svelte-tiptap-static",
+			"median": 1.8650000020861626,
+			"p90": 2.0240000009536745,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "100 posts",
+			"mode": "pregenerated HTML",
+			"median": 8.875,
+			"p90": 9.302000001072884,
+			"ratio": 0.766076823912196,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "100 posts",
+			"mode": "Tiptap renderToHTMLString",
+			"median": 29.309999994933605,
+			"p90": 30.302999997138976,
+			"ratio": 2.529995685068757,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "100 posts",
+			"mode": "Tiptap HTML, set up once",
+			"median": 10.780000001192093,
+			"p90": 11.198000000417233,
+			"ratio": 0.9305135957956854,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "100 posts",
+			"mode": "svelte-tiptap-static",
+			"median": 11.584999993443489,
+			"p90": 12.004999999701976,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 30 posts",
+			"mode": "pregenerated HTML",
+			"median": 3.0150000005960464,
+			"p90": 3.238000001013279,
+			"ratio": 0.7780645162828507,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 30 posts",
+			"mode": "Tiptap renderToHTMLString",
+			"median": 8.994999997317791,
+			"p90": 9.437000000476838,
+			"ratio": 2.3212903218884624,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 30 posts",
+			"mode": "Tiptap HTML, set up once",
+			"median": 3.6700000017881393,
+			"p90": 3.9349999979138377,
+			"ratio": 0.9470967746550037,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 30 posts",
+			"mode": "svelte-tiptap-static",
+			"median": 3.875,
+			"p90": 4.124000000953675,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "50 messages",
+			"mode": "pregenerated HTML",
+			"median": 0.7299999967217445,
+			"p90": 0.7960000023245811,
+			"ratio": 0.4786885229082269,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "50 messages",
+			"mode": "Tiptap renderToHTMLString",
+			"median": 10.280000001192093,
+			"p90": 10.598999999463558,
+			"ratio": 6.740983613925863,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "50 messages",
+			"mode": "Tiptap HTML, set up once",
+			"median": 1.1699999943375587,
+			"p90": 1.2600000008940697,
+			"ratio": 0.7672131117906855,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "50 messages",
+			"mode": "svelte-tiptap-static",
+			"median": 1.5249999985098839,
+			"p90": 1.6200000032782556,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 50 messages",
+			"mode": "pregenerated HTML",
+			"median": 1.5700000002980232,
+			"p90": 1.6939999997615816,
+			"ratio": 0.6395112022165207,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 50 messages",
+			"mode": "Tiptap renderToHTMLString",
+			"median": 10.32999999821186,
+			"p90": 10.48799999654293,
+			"ratio": 4.207739309872051,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 50 messages",
+			"mode": "Tiptap HTML, set up once",
+			"median": 1.9849999994039536,
+			"p90": 2.094999998807907,
+			"ratio": 0.8085539718328965,
+			"samples": 35
+		},
+		{
+			"content": "static",
+			"scenario": "Scroll 50 messages",
+			"mode": "svelte-tiptap-static",
+			"median": 2.4549999982118607,
+			"p90": 2.5759999990463256,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "10 posts",
+			"mode": "read-only editor",
+			"median": 7.684999994933605,
+			"p90": 7.968999999761581,
+			"ratio": 3.1239837461040807,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "10 posts",
+			"mode": "svelte-tiptap-static",
+			"median": 2.459999993443489,
+			"p90": 2.585999996960163,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "100 posts",
+			"mode": "read-only editor",
+			"median": 67.5350000038743,
+			"p90": 69.00199999660254,
+			"ratio": 3.7343102033927758,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "100 posts",
+			"mode": "svelte-tiptap-static",
+			"median": 18.08499999344349,
+			"p90": 18.645999997854233,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "Scroll 30 posts",
+			"mode": "read-only editor",
+			"median": 19.984999999403954,
+			"p90": 20.35,
+			"ratio": 3.367312551200616,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "Scroll 30 posts",
+			"mode": "svelte-tiptap-static",
+			"median": 5.935000002384186,
+			"p90": 6.286999996006489,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "50 messages",
+			"mode": "read-only editor",
+			"median": 26.820000000298023,
+			"p90": 27.38600000143051,
+			"ratio": 11.535483856309506,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "50 messages",
+			"mode": "svelte-tiptap-static",
+			"median": 2.3250000029802322,
+			"p90": 2.437999999523163,
+			"ratio": 1,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "Scroll 50 messages",
+			"mode": "read-only editor",
+			"median": 28.054999999701977,
+			"p90": 28.571000000834466,
+			"ratio": 8.424924929359435,
+			"samples": 35
+		},
+		{
+			"content": "interactive",
+			"scenario": "Scroll 50 messages",
+			"mode": "svelte-tiptap-static",
+			"median": 3.3299999982118607,
+			"p90": 3.575,
+			"ratio": 1,
+			"samples": 35
+		}
+	]
+}

@@ -1,0 +1,191 @@
+# svelte-tiptap-static
+
+Show saved [Tiptap](https://tiptap.dev) content in Svelte 5 without loading the Tiptap editor.
+
+If your content is plain rich text, Tiptap's static HTML renderer will do. But it can't display an interactive Svelte component. The moment you want a mention with a hover card, a block that pulls in a GitHub PR's status, or an image that opens in a lightbox, you're back to mounting a read-only Tiptap editor for every comment on the page.
+
+At [Reintersect](https://reintersect.com/) we rendered a lot of rich text, and every millisecond spent on Tiptap content slowed page loads or made scrolling hitch, even with virtualization. This package is adapted from that work. It turns your document into plain HTML and mounts islands of interactive Svelte components where you need them.
+
+It mounts a screen of 10 posts with interactive components about 3x faster than read-only Tiptap editors (2.5 ms vs 7.7 ms), or about 4x with an extension list the size of Reintersect's. For 50 chat messages, it's more than 10x faster (2.3 ms vs 26.8 ms), or more than 15x with that longer list. ([Benchmarks](#benchmarks))
+
+It uses the Tiptap extensions you already have, works with SSR and hydration, and is tested against the real Tiptap editor so your content looks the same in both.
+
+> Not on npm yet.
+
+## Quick start
+
+```bash
+pnpm add svelte-tiptap-static @tiptap/core @tiptap/pm @tiptap/starter-kit
+```
+
+Create the renderer once, outside your components. Setting up the extensions is the slow part.
+
+```ts
+// renderer.ts
+import StarterKit from '@tiptap/starter-kit';
+import { createStaticRenderer } from 'svelte-tiptap-static';
+
+export const renderer = createStaticRenderer({ extensions: [StarterKit] });
+```
+
+Then hand it the JSON you saved from `editor.getJSON()`:
+
+```svelte
+<script lang="ts">
+	import { TiptapContent } from 'svelte-tiptap-static';
+	import { renderer } from './renderer';
+
+	let { post } = $props();
+</script>
+
+<TiptapContent {renderer} content={post.body} class="prose" />
+```
+
+You'll need Svelte 5.16+ and Tiptap 3.0.1+. Every option is in the [API docs](docs/api.md).
+
+## Using Svelte components
+
+Add a `staticComponent` to any node or mark, and it renders with that instead of HTML. If the extension comes from a package, extend it:
+
+```ts
+// mention.ts
+import { Mention as MentionBase } from '@tiptap/extension-mention';
+import MentionChip from './MentionChip.svelte';
+
+export const Mention = MentionBase.extend({ staticComponent: MentionChip });
+```
+
+```svelte
+<!-- MentionChip.svelte -->
+<script lang="ts">
+	let { attrs }: { attrs: { id: string } } = $props();
+	let open = $state(false);
+</script>
+
+<button onclick={() => (open = !open)}>@{attrs.id}</button>
+```
+
+If it's your own, put it right in the definition:
+
+```ts
+// callout.ts
+import { Node } from '@tiptap/core';
+import Callout from './Callout.svelte';
+
+export const CalloutNode = Node.create({
+	name: 'callout',
+	group: 'block',
+	content: 'block+',
+	parseHTML: () => [{ tag: 'aside' }],
+	renderHTML: () => ['aside', 0],
+	staticComponent: Callout
+});
+```
+
+Then list them like any other extension:
+
+```ts
+createStaticRenderer({ extensions: [StarterKit, Mention, CalloutNode] });
+```
+
+Your component gets `attrs`, `children`, and the ProseMirror `node` or `mark`. If a server or a React app uses the same extension, [keep Svelte in a separate file](docs/sharing-extensions.md).
+
+### Replacing something in StarterKit
+
+Turn off StarterKit's copy first, just like Tiptap normally requires:
+
+```ts
+const extensions = [
+	StarterKit.configure({ link: false }),
+	Link.extend({ staticComponent: LinkPreview })
+];
+```
+
+### Links
+
+Tiptap's link extension blocks `javascript:` URLs, and your component gets the same protection. If the extension rejects a URL, `attrs.href` is empty:
+
+```svelte
+<!-- LinkPreview.svelte -->
+<script lang="ts">
+	import type { MarkComponentProps } from 'svelte-tiptap-static';
+
+	let { attrs, children }: MarkComponentProps<{ href: string }> = $props();
+</script>
+
+<a href={attrs.href}>{@render children()}</a>
+```
+
+`mark.attrs.href` is still the original URL, so don't use that one. If you write your own node that takes a URL, you have to check it yourself.
+
+### Node views
+
+The Tiptap editor ignores `staticComponent` and still uses `addNodeView`, usually through something like [`svelte-tiptap`](https://github.com/sibiraj-s/svelte-tiptap). Static and live components can [share the same display component](docs/node-views.md) if you keep the editor logic in a wrapper.
+
+## Guides
+
+- [API](docs/api.md)
+- [Sharing components with your Tiptap editor](docs/node-views.md)
+- [Keeping Svelte out of your schema](docs/sharing-extensions.md)
+- [Different rules for titles, posts and comments](docs/recipes.md#different-rules-for-titles-posts-and-comments)
+- [Syntax highlighting](docs/recipes.md#syntax-highlighting)
+- [Keeping fast scrolls smooth](docs/recipes.md#keeping-fast-scrolls-smooth)
+- [Handling bad documents](docs/recipes.md#handling-bad-documents)
+
+## Things to know
+
+- Tiptap's editor keeps repeated spaces and line breaks with CSS. Put `white-space: break-spaces` on your content class or they'll collapse. If that leaves gaps inside one of your components, set `white-space: normal` on its root.
+- Syntax highlighting, placeholders and collaboration cursors won't show up. Tiptap plugins draw those in the live editor, and they're never saved. You can [highlight code in a component](docs/recipes.md#syntax-highlighting).
+- A link with a bold word in it is one `<a>`, like in the Tiptap editor. Tiptap's `renderToHTMLString` splits it into several, so the HTML won't be identical if you're switching from that.
+- Tiptap nodes don't have a distinct ID, so Svelte matches components by position. If a post is edited while it's on screen, open menus and other component state can end up on the wrong component. Wrap `TiptapContent` in `{#key post.updatedAt}` to reset them on each edit.
+- `on…` attributes and `srcdoc` are dropped from whatever `renderHTML` returns.
+
+## Benchmarks
+
+Time to mount content and lay it out. Lower is better. The posts are short, medium and long, with up to eight mentions, PR status blocks and image lightboxes in each. The chat messages are one short paragraph, and some have a mention or a PR. Scrolling swaps in new ones one at a time, like a virtual list, and keeps 10 posts or 50 messages on the page.
+
+Medians on an Apple M4 Max in headless Chromium 147. Run `pnpm bench` to try it yourself.
+
+### With interactive components
+
+|                         | 10 posts | 100 posts | Scroll 30 posts | 50 messages | Scroll 50 messages |
+| ----------------------- | -------: | --------: | --------------: | ----------: | -----------------: |
+| Read-only Tiptap editor |   7.7 ms |   67.5 ms |         20.0 ms |     26.8 ms |            28.1 ms |
+| `svelte-tiptap-static`  |   2.5 ms |   18.1 ms |          5.9 ms |      2.3 ms |             3.3 ms |
+
+The gap grows with every extension you add, because each Tiptap editor sets them all up again. With 25 mocked extensions based on the ones we had at Reintersect, the read-only editors got about 40% slower.
+
+Those times are after a warmup. On a fresh page, the first 10 posts take 14 ms including setup, and 26 ms with read-only editors.
+
+### Plain rich text
+
+Without components, this package beats Tiptap's built-in HTML renderer and comes close to an optimized version of it:
+
+|                                        | 10 posts | 100 posts | Scroll 30 posts | 50 messages | Scroll 50 messages |
+| -------------------------------------- | -------: | --------: | --------------: | ----------: | -----------------: |
+| Tiptap `renderToHTMLString`            |   4.1 ms |   29.3 ms |          9.0 ms |     10.3 ms |            10.3 ms |
+| Tiptap `renderToHTMLString`, optimized |   1.8 ms |   10.8 ms |          3.7 ms |      1.2 ms |             2.0 ms |
+| `svelte-tiptap-static`                 |   1.9 ms |   11.6 ms |          3.9 ms |      1.5 ms |             2.5 ms |
+| Pregenerated HTML                      |   1.4 ms |    8.9 ms |          3.0 ms |      0.7 ms |             1.6 ms |
+
+`renderToHTMLString` rebuilds the schema and renderer on every call, and has no option to reuse them. The optimized version [works around that](bench/tiptapHtml.ts).
+
+## Development
+
+You'll need Node 22.18 or newer.
+
+```bash
+pnpm install
+pnpm exec playwright install chromium
+pnpm dev
+```
+
+| Command            |                                                  |
+| ------------------ | ------------------------------------------------ |
+| `pnpm check`       | Lint, types, tests, build and a test install     |
+| `pnpm test:compat` | Tests against Tiptap 3.0.1, the oldest supported |
+| `pnpm bench`       | Benchmarks                                       |
+
+## License
+
+[MIT](LICENSE)
