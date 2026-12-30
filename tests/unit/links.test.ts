@@ -52,6 +52,16 @@ describe('a component on Link', () => {
 		expect(hrefPassedTo(LinkWithCard, 'app:open')).toMatchObject({ href: '' });
 	});
 
+	it('follows the check when renderHTML wraps the link', () => {
+		const wrapped = LinkWithCard.extend({
+			renderHTML(props) {
+				return ['span', { class: 'outer' }, ['span', this.parent?.(props) ?? 0]];
+			}
+		});
+		expect(hrefPassedTo(wrapped, 'javascript:alert(1)')).toMatchObject({ href: '' });
+		expect(hrefPassedTo(wrapped, 'https://a.b')).toMatchObject({ href: 'https://a.b' });
+	});
+
 	it('leaves a missing href alone', () => {
 		expect(hrefPassedTo(LinkWithCard, null)).toMatchObject({ href: null });
 	});
