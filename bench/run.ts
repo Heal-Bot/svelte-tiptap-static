@@ -49,6 +49,7 @@ const server = await preview({
 });
 const browser = await chromium.launch({ args: ['--js-flags=--expose-gc'] });
 const rows: Row[] = [];
+const extensionRows: (Row & { unusedCount: number })[] = [];
 const firstLoads = new Map<ModeName, number[]>();
 try {
 	const page = await browser.newPage();
@@ -59,7 +60,8 @@ try {
 	if (!url) throw new Error('The preview server has no local URL.');
 	await page.goto(url);
 	const cases = await page.evaluate(() => window.bench.cases);
-	for (const given of cases) {
+	const extensionCases = await page.evaluate(() => window.bench.extensionCases);
+	for (const given of [...cases, ...extensionCases]) {
 		const shown = await page.evaluate((options) => window.bench.shown(options), given);
 		const [first, ...others] = shown.map(({ text, elements }) => JSON.stringify([text, elements]));
 		if (!first || others.some((other) => other !== first)) {
@@ -68,9 +70,15 @@ try {
 		}
 	}
 
+	const repeat = { rounds: 35, warmup: 7 };
 	for (const given of cases) {
-		const options = { ...given, rounds: 35, warmup: 7 };
+		const options = { ...given, ...repeat };
 		rows.push(...(await page.evaluate((all) => window.bench.run(all), options)));
+	}
+	for (const given of extensionCases) {
+		const options = { ...given, ...repeat };
+		const measured = await page.evaluate((all) => window.bench.run(all), options);
+		extensionRows.push(...measured.map((row) => ({ ...row, unusedCount: given.unusedCount })));
 	}
 
 	for (const mode of await page.evaluate(() => window.bench.firstLoadModes))
@@ -92,6 +100,11 @@ for (const content of ['interactive', 'static']) {
 	console.log(`\n${content} content\n\n${table(rows.filter((row) => row.content === content))}`);
 }
 
+for (const unusedCount of new Set(extensionRows.map((row) => row.unusedCount))) {
+	const matching = extensionRows.filter((row) => row.unusedCount === unusedCount);
+	console.log(`\n${unusedCount} more extensions\n\n${table(matching)}`);
+}
+
 const firstLoad = Object.fromEntries(
 	[...firstLoads].map(([mode, times]) => [mode, quantile(times, 0.5)])
 );
@@ -103,7 +116,8 @@ const results = {
 	cpu: cpus()[0]?.model,
 	chromium: browser.version(),
 	firstLoad,
-	rows
+	rows,
+	extensionRows
 };
 await writeFile(`${here}results.json`, `${JSON.stringify(results, null, '\t')}\n`);
 console.log(`\nWrote bench/results.json in ${((performance.now() - started) / 1000).toFixed(0)} s`);

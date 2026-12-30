@@ -44,3 +44,15 @@ export const editorExtensions: AnyExtension[] = [
 	ImageNode.extend({ addNodeView: nodeView(Lightbox, 'div') })
 ];
 export const plainExtensions: AnyExtension[] = [StarterKit, MentionNode];
+
+/** Simple nodes that no document uses, to show what a longer extension list costs by itself. */
+export const unusedExtensions: AnyExtension[] = Array.from({ length: 50 }, (_, index) =>
+	Node.create({
+		name: `unused${index}`,
+		group: 'block',
+		atom: true,
+		addAttributes: () => ({ id: { default: null }, label: { default: '' } }),
+		parseHTML: () => [{ tag: `div[data-unused="${index}"]` }],
+		renderHTML: ({ HTMLAttributes }) => ['div', { ...HTMLAttributes, 'data-unused': index }]
+	})
+);

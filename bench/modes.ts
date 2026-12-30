@@ -1,10 +1,15 @@
-import { Editor, type JSONContent } from '@tiptap/core';
+import { type AnyExtension, Editor, type JSONContent } from '@tiptap/core';
 import { renderToHTMLString } from '@tiptap/static-renderer';
 import { flushSync, mount, unmount } from 'svelte';
 import { createStaticRenderer } from '../src/lib/index.ts';
 import RawList from './components/RawList.svelte';
 import StaticList from './components/StaticList.svelte';
-import { editorExtensions, plainExtensions, staticExtensions } from './extensions.ts';
+import {
+	editorExtensions,
+	plainExtensions,
+	staticExtensions,
+	unusedExtensions
+} from './extensions.ts';
 import { type Content, fixtures, type ScenarioName, scenarios } from './fixtures.ts';
 import { type Row, summarize } from './stats.ts';
 import { createReusedTiptapHtml } from './tiptapHtml.ts';
@@ -12,7 +17,7 @@ import { createReusedTiptapHtml } from './tiptapHtml.ts';
 type Unmount = () => void;
 type Mount = (target: HTMLElement, documents: JSONContent[]) => Unmount;
 /** Gets every document up front, for setup that should not be timed. */
-type Mode = (documents: JSONContent[]) => Mount;
+type Mode = (documents: JSONContent[], unused: AnyExtension[]) => Mount;
 
 const mountHtml =
 	(toHtml: (content: JSONContent) => string): Mount =>
@@ -32,14 +37,15 @@ const modes = {
 	'Tiptap renderToHTMLString': () =>
 		mountHtml((content) => renderToHTMLString({ content, extensions: plainExtensions })),
 	'Tiptap HTML, set up once': () => mountHtml(createReusedTiptapHtml(plainExtensions)),
-	'read-only editor': () => (target, documents) => {
+	'read-only editor': (_documents, unused) => (target, documents) => {
+		const extensions = [...editorExtensions, ...unused];
 		const mounted = documents.map((content) => {
 			const element = document.createElement('div');
 			element.className = 'prose';
 			target.append(element);
 			const editor = new Editor({
 				element,
-				extensions: editorExtensions,
+				extensions,
 				content,
 				editable: false
 			});
@@ -53,8 +59,8 @@ const modes = {
 			}
 		};
 	},
-	'svelte-tiptap-static': () => {
-		const renderer = createStaticRenderer({ extensions: staticExtensions });
+	'svelte-tiptap-static': (_documents, unused) => {
+		const renderer = createStaticRenderer({ extensions: [...staticExtensions, ...unused] });
 		return (target, documents) => {
 			const list = mount(StaticList, { target, props: { renderer, documents } });
 			flushSync();
@@ -82,15 +88,24 @@ interface MeasureOptions {
 	content: Content;
 	scenario: ScenarioName;
 	target: HTMLElement;
+	/** How many extensions to add that the documents don't use. Only for interactive content. */
+	unusedCount?: number;
 	/** Sees the posts that are on screen at the end. */
 	inspect?: (target: HTMLElement) => void;
 }
 
 /** Milliseconds to mount the posts of a scenario and lay them out. */
-export function measure({ mode, content, scenario, target, inspect }: MeasureOptions): number {
+export function measure({
+	mode,
+	content,
+	scenario,
+	target,
+	unusedCount = 0,
+	inspect
+}: MeasureOptions): number {
 	const { visible, scrolled, documents: kind } = scenarios[scenario];
 	const documents = fixtures[content][kind].slice(0, visible + scrolled);
-	const mountPosts = modes[mode](documents);
+	const mountPosts = modes[mode](documents, unusedExtensions.slice(0, unusedCount));
 	const mounted: Unmount[] = [];
 
 	target.replaceChildren();
@@ -126,7 +141,7 @@ export function measure({ mode, content, scenario, target, inspect }: MeasureOpt
 export function measureFirstLoad(mode: ModeName, target: HTMLElement): number {
 	const documents = fixtures.interactive.posts.slice(0, 10);
 	const start = performance.now();
-	modes[mode](documents)(target, documents);
+	modes[mode](documents, [])(target, documents);
 	void target.offsetHeight;
 	return performance.now() - start;
 }

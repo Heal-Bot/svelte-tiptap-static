@@ -7,11 +7,19 @@ function target(): HTMLElement {
 	return element;
 }
 
-type Case = Pick<Parameters<typeof compare>[0], 'content' | 'scenario'>;
+type Case = Pick<Parameters<typeof compare>[0], 'content' | 'scenario' | 'unusedCount'>;
 
 const api = {
 	cases: (['static', 'interactive'] as const).flatMap((content) =>
 		scenarioNames.map((scenario): Case => ({ content, scenario }))
+	),
+	/** The regular interactive cases are the ones with no unused extensions. */
+	extensionCases: [10, 25, 50].flatMap((unusedCount) =>
+		(['10 posts', '50 messages'] as const).map((scenario) => ({
+			content: 'interactive' as const,
+			scenario,
+			unusedCount
+		}))
 	),
 	run: (options: Case & { rounds: number; warmup: number }) =>
 		compare({ ...options, target: target() }),
