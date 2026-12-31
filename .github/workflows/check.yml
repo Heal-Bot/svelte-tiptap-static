@@ -30,11 +30,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
       - name: Use the newest Tiptap 3
         if: matrix.tiptap == 'latest'
         run: pnpm update "@tiptap/*"
       - name: Install Tiptap 3.0.1
         if: matrix.tiptap == '3.0.1'
         run: pnpm compat:install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm check
+      # The same checks as `pnpm check`. Packing runs the build.
+      - parallel:
+          - run: pnpm lint
+          - run: pnpm typecheck
+          - run: pnpm test
+          - run: pnpm check:package
