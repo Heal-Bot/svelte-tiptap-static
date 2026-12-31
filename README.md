@@ -8,7 +8,7 @@ If your content is plain rich text, Tiptap's static HTML renderer will do. But i
 
 At [Reintersect](https://reintersect.com/) we rendered a lot of rich text, and every millisecond spent on Tiptap content slowed page loads or made scrolling hitch, even with virtualization. This package is adapted from that work. It turns your document into plain HTML and mounts islands of interactive Svelte components where you need them.
 
-With interactive components, a screen of 10 posts mounts about 3x faster than it does with read-only Tiptap editors (2.7 ms vs 8.7 ms). For 50 chat messages, it's more than 10x faster (2.3 ms vs 26.3 ms). The more extensions you use, the bigger the gap: add 25 and those messages mount about 18x faster. ([Benchmarks](#benchmarks))
+With interactive components, a screen of 10 posts mounts about 3x faster than it does with read-only Tiptap editors (3.0 ms vs 9.1 ms). For 50 chat messages, it's more than 8x faster (2.5 ms vs 21.3 ms). The more extensions you use, the bigger the gap: add 25 and those messages mount about 13x faster. ([Benchmarks](#benchmarks))
 
 It uses the Tiptap extensions you already have, works with SSR and hydration, and is tested against the real Tiptap editor so your content looks the same in both.
 
@@ -160,16 +160,16 @@ The Tiptap editor ignores `staticComponent` and still uses `addNodeView`, usuall
 
 Time to mount content and lay it out. Lower is better. The posts are short, medium and long, with up to eight mentions, PR status blocks and image lightboxes in each. The chat messages are one short paragraph, and some have a mention or a PR. Scrolling swaps in new ones one at a time, like a virtual list, and keeps 10 posts or 50 messages on the page.
 
-Medians on an Apple M4 Max in headless Chromium 147. Run `pnpm bench` to try it yourself.
+Medians on an Apple M4 Max in headless Chromium 161. Run `pnpm bench` to try it yourself.
 
 ### With interactive components
 
 |                         | 10 posts | 100 posts | Scroll 30 posts | 50 messages | Scroll 50 messages |
 | ----------------------- | -------: | --------: | --------------: | ----------: | -----------------: |
-| Read-only Tiptap editor |   8.7 ms |   67.4 ms |         19.5 ms |     26.3 ms |            28.4 ms |
-| `svelte-tiptap-static`  |   2.7 ms |   18.0 ms |          6.0 ms |      2.3 ms |             3.4 ms |
+| Read-only Tiptap editor |   9.1 ms |   54.1 ms |         17.6 ms |     21.3 ms |            23.7 ms |
+| `svelte-tiptap-static`  |   3.0 ms |   16.4 ms |          6.0 ms |      2.5 ms |             3.6 ms |
 
-Those times are after a warmup. On a fresh page, the first 10 posts take 13 ms including setup, and 25 ms with read-only editors.
+Those times are after a warmup. On a fresh page, the first 10 posts take 12 ms including setup, and 22 ms with read-only editors.
 
 ### Plain rich text
 
@@ -177,10 +177,10 @@ Without components, this package beats Tiptap's built-in HTML renderer and comes
 
 |                                        | 10 posts | 100 posts | Scroll 30 posts | 50 messages | Scroll 50 messages |
 | -------------------------------------- | -------: | --------: | --------------: | ----------: | -----------------: |
-| Tiptap `renderToHTMLString`            |   4.6 ms |   30.9 ms |          9.8 ms |     10.5 ms |            11.2 ms |
-| Tiptap `renderToHTMLString`, optimized |   2.1 ms |   12.0 ms |          4.1 ms |      1.4 ms |             2.3 ms |
-| `svelte-tiptap-static`                 |   2.1 ms |   12.5 ms |          4.3 ms |      1.7 ms |             2.7 ms |
-| Pregenerated HTML                      |   1.5 ms |    9.0 ms |          3.1 ms |      0.7 ms |             1.7 ms |
+| Tiptap `renderToHTMLString`            |   5.1 ms |   24.9 ms |          9.0 ms |     10.6 ms |            10.0 ms |
+| Tiptap `renderToHTMLString`, optimized |   2.5 ms |   10.9 ms |          4.2 ms |      1.6 ms |             2.4 ms |
+| `svelte-tiptap-static`                 |   2.5 ms |   11.3 ms |          4.3 ms |      2.0 ms |             2.6 ms |
+| Pregenerated HTML                      |   1.8 ms |    8.6 ms |          3.3 ms |      0.9 ms |             1.8 ms |
 
 `renderToHTMLString` rebuilds the schema and renderer on every call, and has no option to reuse them. The optimized version [works around that](bench/tiptapHtml.ts).
 
@@ -190,8 +190,8 @@ Every Tiptap editor sets up its whole extension list again, so the gap grows as 
 
 | Extra extensions        |       0 |      10 |      25 |      50 |
 | ----------------------- | ------: | ------: | ------: | ------: |
-| Read-only Tiptap editor | 26.3 ms | 32.7 ms | 38.9 ms | 56.8 ms |
-| `svelte-tiptap-static`  |  2.3 ms |  2.4 ms |  2.2 ms |  2.5 ms |
+| Read-only Tiptap editor | 21.3 ms | 24.9 ms | 32.5 ms | 43.1 ms |
+| `svelte-tiptap-static`  |  2.5 ms |  2.4 ms |  2.5 ms |  2.4 ms |
 
 It's easy to end up with a list that long. At Reintersect, [our posts](https://github.com/brunostjohn/reintersect/blob/9ebf124e7e546b86137c6678f03871232cb0412c/packages/tiptap-svelte/src/svelte/readOnlyPresets/presets.ts) used 23 extensions on top of StarterKit, and we had more to add.
 
