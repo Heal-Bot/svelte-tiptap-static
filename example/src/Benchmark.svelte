@@ -4,9 +4,10 @@ import { tick } from 'svelte';
 import { Button } from '@/components/ui/button/index.js';
 import * as Tabs from '@/components/ui/tabs/index.js';
 import { type Content, type ScenarioName, scenarioNames } from '../../bench/fixtures.ts';
-import { baseline, compare } from '../../bench/modes.ts';
+import { baseline } from '../../bench/modes.ts';
 import recorded from '../../bench/results.json';
 import type { Row } from '../../bench/stats.ts';
+import type {} from './bench.ts';
 
 const labels: Record<string, string> = {
 	'read-only editor': 'Read-only Tiptap editor',
@@ -22,7 +23,8 @@ function compared(ratio: number): string {
 	return 'about the same';
 }
 
-let stage = $state<HTMLElement>();
+let frame = $state<HTMLIFrameElement>();
+let bench = $state.raw<Window>();
 let content = $state<Content>('interactive');
 let measured = $state.raw<Row[]>([]);
 /** The scenario being measured right now. */
@@ -44,13 +46,19 @@ const groups = $derived(
 const isMeasured = $derived(measured.some((row) => row.content === content));
 
 async function run() {
-	if (!stage) return;
+	if (!bench) return;
 	measured = measured.filter((row) => row.content !== content);
 	try {
 		for (const scenario of scenarioNames) {
 			current = scenario;
 			await tick();
-			const rows = await compare({ content, scenario, target: stage, rounds: 15, warmup: 5 });
+			const rows = await bench.compare({
+				content,
+				scenario,
+				target: bench.document.body,
+				rounds: 15,
+				warmup: 5
+			});
 			measured = [...measured, ...rows];
 		}
 	} finally {
@@ -68,7 +76,7 @@ async function run() {
 			<Tabs.Trigger value="static" disabled={current !== undefined}>Plain text</Tabs.Trigger>
 		</Tabs.List>
 	</Tabs.Root>
-	<Button onclick={run} disabled={current !== undefined}>
+	<Button onclick={run} disabled={!bench || current !== undefined}>
 		<PlayIcon data-icon="inline-start" />
 		{current ? 'Measuring…' : 'Run them in this browser'}
 	</Button>
@@ -122,9 +130,13 @@ async function run() {
 	</span>
 </p>
 
-<div
-	class="h-0 w-[700px] max-w-full overflow-hidden"
-	bind:this={stage}
-	aria-hidden="true"
-	inert
-></div>
+<!-- A page of its own, like `pnpm bench` uses, so this page's styles don't slow the results. -->
+<div class="h-0 overflow-hidden" aria-hidden="true" inert>
+	<iframe
+		class="h-[720px] w-[1280px] max-w-none"
+		src="./bench.html"
+		title="Benchmark"
+		bind:this={frame}
+		onload={() => (bench = frame?.contentWindow ?? undefined)}
+	></iframe>
+</div>
